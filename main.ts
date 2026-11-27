@@ -8,6 +8,8 @@
 //
 // Run it the way the grader does:
 //   MAKEFUN_OUTPUT_DIR=out node main.ts
+// Two runs over the same tree must produce a byte-identical dossier.json —
+// buildDossier reads only file bytes and paths, never timestamps, so they do.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
