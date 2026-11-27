@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Pardon Run — a turkey escape game</title>
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="topbar">
+      <div id="feathers" title="Golden feathers">
+        <span class="flabel">PARDON FEATHERS</span>
+        <span id="fpips"><i></i><i></i><i></i></span>
+      </div>
+      <div id="objective">Find the 3 golden feathers, then reach the Freedom Gate</div>
+      <div id="rightbox">
+        <div id="clock">0:00</div>
+        <div id="score">SCORE 0</div>
+      </div>
+    </div>
+    <div id="alertwrap">
+      <div id="alertlabel">👁 SPOTTED</div>
+      <div id="alertbar"><div id="alertfill"></div></div>
+    </div>
+    <div id="stamwrap">
+      <div id="stamlabel">SPRINT</div>
+      <div id="stambar"><div id="stamfill"></div></div>
+    </div>
+    <div id="statushint">WASD move · SHIFT sprint · C crouch · hide in bushes</div>
+    <div id="banner" class="hidden"></div>
+    <div id="touch-ui">
+      <div id="stick"><div id="stick-knob"></div></div>
+      <div id="touch-btns">
+        <button id="btn-sprint" type="button">SPRINT</button>
+        <button id="btn-crouch" type="button">CROUCH</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="title" class="overlay">
+    <div class="card">
+      <div class="kicker">THANKSGIVING EVE · HARVEST MOON FARM</div>
+      <h1>THE PARDON RUN</h1>
+      <p class="sub">You are <b>Reginald</b>, the farm's finest turkey — and tonight you're
+      on the menu. The farmer and his dog are patrolling. Stay out of their sight,
+      keep quiet, and gather the <b>3 golden Pardon Feathers</b>. With all three,
+      the Freedom Gate will open. Don't get caught.</p>
+      <div class="howto">
+        <span>🏃 <b>WASD / arrows</b> run</span>
+        <span>🖱️ <b>Hold mouse</b> run to pointer</span>
+        <span>⚡ <b>SHIFT</b> sprint (loud!)</span>
+        <span>🦆 <b>C</b> crouch</span>
+        <span>🌿 <b>Bushes & corn</b> hide you</span>
+        <span>👁 <b>Yellow cones</b> are eyesight — red means run</span>
+        <span>🔪 <b>Dodge the slamming carving knives</b></span>
+        <span>🔥 <b>Never step into the oven's glow</b></span>
+      </div>
+      <button id="btn-start" type="button">START THE ESCAPE</button>
+      <div class="fineprint">A stealth escape game · sound on for gobbles 🔊</div>
+    </div>
+  </div>
+
+  <div id="caught" class="overlay hidden">
+    <div class="card dark">
+      <div class="kicker" id="caught-kicker">THE FARMER SENDS HIS REGARDS</div>
+      <h1 id="caught-title">CAUGHT!</h1>
+      <p class="sub" id="caught-text">Reginald has been caught.</p>
+      <button id="btn-retry" type="button">TRY AGAIN</button>
+    </div>
+  </div>
+
+  <div id="win" class="overlay hidden">
+    <div class="card gold">
+      <div class="kicker">★ PRESIDENTIAL PARDON EARNED ★</div>
+      <h1>FREEDOM!</h1>
+      <p class="sub" id="win-text">Reginald made it out.</p>
+      <button id="btn-again" type="button">RUN IT AGAIN</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
