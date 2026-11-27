@@ -37,22 +37,40 @@ export function bindTouch() {
   if (crouchBtn) crouchBtn.addEventListener('click', () => { touch.crouch = !touch.crouch; crouchBtn.classList.toggle('on', touch.crouch); });
 }
 
-// mouse: hold the left button and the turkey runs toward the pointer
+// mouse: hold the left button and the turkey runs toward the pointer;
+// DRAG with any button held to swing the camera (yaw + pitch), wheel zooms.
+// main.js consumes camCtl's deltas once per frame and zeroes them.
 const mouse = { held: false, x: 0, y: 0 };
+export const camCtl = { yaw: 0, pitch: 0, zoom: 0, dragging: false };
 export function bindMouse(canvas) {
+  let dragId = null, lastX = 0, lastY = 0, downX = 0, downY = 0;
   canvas.addEventListener('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
     mouse.x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 170));
     mouse.y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 170));
+    if (dragId === e.pointerId) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) camCtl.dragging = true;
+      if (camCtl.dragging) { camCtl.yaw -= dx * 0.0052; camCtl.pitch -= dy * 0.004; }
+    }
   });
-  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0) mouse.held = true; });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 0) mouse.held = true;
+    if (dragId === null) { dragId = e.pointerId; lastX = downX = e.clientX; lastY = downY = e.clientY; }
+  });
+  const endDrag = (e) => { if (e.pointerId === dragId) { dragId = null; camCtl.dragging = false; } };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
   addEventListener('pointerup', (e) => { if (e.button === 0) mouse.held = false; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); camCtl.zoom += Math.sign(e.deltaY); }, { passive: false });
 }
 
 // movement vector in screen space: x = right, y = down (mapped to world by camera yaw in main)
 export function readInput() {
   let x = 0, y = 0;
-  if (mouse.held) { x += mouse.x; y += mouse.y; }
+  if (mouse.held && !camCtl.dragging) { x += mouse.x; y += mouse.y; }
   if (keys.has('KeyA') || keys.has('ArrowLeft')) x -= 1;
   if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
   if (keys.has('KeyW') || keys.has('ArrowUp')) y -= 1;
@@ -64,5 +82,6 @@ export function readInput() {
     x, y,
     sprint: keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.sprint,
     crouch: keys.has('KeyC') || touch.crouch,
+    camTurn: (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0),
   };
 }

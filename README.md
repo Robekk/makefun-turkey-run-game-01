@@ -28,6 +28,7 @@ the file. No build step, no network: everything (including the Three.js
 library) is vendored under `game/`.
 
 - **WASD / arrows** — run · **hold the mouse** — run toward the pointer
+- **Drag the mouse** — swing the camera (left/right and up/down) · **mouse wheel** — zoom · **Q / E** — turn the camera; it eases back behind Reginald after a few seconds hands-off
 - **SHIFT** — sprint (fast, but the dog hears it) · **C** — crouch
 - Bushes and tall corn hide you; yellow cones are eyesight, red means run
 - Score: +250 a feather, points for distance, +50 for losing a chase, +500 for escaping

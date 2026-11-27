@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { buildWorld, ARENA, GATE, FARMER_ROUTE, DOG_ROUTE } from './world.js';
 import { buildTurkey, buildFarmer, buildDog } from './actors.js';
 import { Enemy, FARMER_OPTS, DOG_OPTS } from './enemies.js';
-import { readInput, bindTouch, bindMouse } from './input.js';
+import { readInput, bindTouch, bindMouse, camCtl } from './input.js';
 import * as hud from './hud.js';
 import { initAudio, sfx } from './audio.js';
 
@@ -41,7 +41,7 @@ const enemies = [farmer, dog];
 const S = {
   mode: 'title',            // title | play | caught | win
   heading: Math.PI,         // turkey faces the yard (south, +z toward camera start)
-  camYaw: Math.PI,
+  camYaw: Math.PI, camPitch: 0.54, camDist: 11.1, dragIdle: 99,
   speed: 0, stamina: 100, crouch: false, sprinting: false, hidden: false,
   feathers: 0, clock: 0, spotted: 0, stepT: 0, wasChase: false, t: 0,
   score: 0, best: 0,
@@ -58,7 +58,7 @@ function turkeyHiddenAt(x, z) {
 
 function reset() {
   turkeyA.group.position.set(startPos.x, 0, startPos.z);
-  S.heading = Math.PI; S.camYaw = Math.PI; S.speed = 0; S.stamina = 100;
+  S.heading = Math.PI; S.camYaw = Math.PI; S.camPitch = 0.54; S.camDist = 11.1; S.dragIdle = 99; S.speed = 0; S.stamina = 100;
   S.feathers = 0; S.clock = 0; S.spotted = 0; S.wasChase = false; S.score = 0;
   for (const f of world.feathers) { f.taken = false; f.group.visible = true; }
   world.gate.unlocked = false; world.gate.openAmount = 0;
@@ -232,12 +232,20 @@ function update(dt) {
   S.hidden = turkeyHiddenAt(tp.x, tp.z) && (S.crouch || S.speed < 3.4);
   turkeyA.animate(S.t, S.demo === 'chase' ? 0.95 : S.speed / 8.8, S.crouch);
 
-  // camera follows behind the turkey
-  if (moving) {
+  // camera: drag the mouse to swing it (yaw + pitch), wheel zooms, Q/E turn it.
+  // It eases back behind the turkey only after 2.5 s without a manual move.
+  S.camYaw += camCtl.yaw;
+  S.camPitch = THREE.MathUtils.clamp(S.camPitch + camCtl.pitch, 0.10, 1.15);
+  if (camCtl.zoom) S.camDist = THREE.MathUtils.clamp(S.camDist + camCtl.zoom * 0.9, 7, 15);
+  if (camCtl.dragging || camCtl.yaw || camCtl.pitch || inp.camTurn) S.dragIdle = 0; else S.dragIdle += dt;
+  camCtl.yaw = 0; camCtl.pitch = 0; camCtl.zoom = 0;
+  if (inp.camTurn) S.camYaw += inp.camTurn * dt * 1.8;
+  if (moving && S.dragIdle > 2.5) {
     let diff = ((S.heading - S.camYaw) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
-    S.camYaw += diff * Math.min(1, dt * 2.6);
+    S.camYaw += diff * Math.min(1, dt * 1.4);
   }
-  const back = 9.5, up = 6.8;
+  const back = Math.cos(S.camPitch) * S.camDist;
+  const up = 1.3 + Math.sin(S.camPitch) * S.camDist * 0.92;
   const cx = tp.x - Math.sin(S.camYaw) * back, cz = tp.z - Math.cos(S.camYaw) * back;
   camera.position.lerp(new THREE.Vector3(cx, up, cz), DEMO ? 1 : Math.min(1, dt * 5));
   camera.lookAt(tp.x + Math.sin(S.camYaw) * 3.5, 1.1, tp.z + Math.cos(S.camYaw) * 3.5);
@@ -300,7 +308,7 @@ function update(dt) {
 }
 
 // debug/testing handle (harmless in production; used by automated play-tests)
-window.__game = { S, turkey: turkeyA, farmer, dog, world };
+window.__game = { S, turkey: turkeyA, farmer, dog, world, camCtl };
 
 // ---------------- loop ----------------
 let last = performance.now();
